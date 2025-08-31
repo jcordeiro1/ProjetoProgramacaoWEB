@@ -1,30 +1,15 @@
 package com.lucasmartins.projetoweb.model.repository;
 
 import com.lucasmartins.projetoweb.controller.dto.TurmaDto;
-import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
 import java.util.List;
 
-@Repository
-public class TurmaRepository {
-
-    final List<TurmaDto> turmas = new ArrayList<>();
-
-    public TurmaDto save(TurmaDto turmaDto) {
-        turmaDto.setId(turmas.size() + 1);
-        turmas.add(turmaDto);
-        return turmaDto;
-    }
-
-    public TurmaDto findById(int turmaId) {
-        for (TurmaDto turma : turmas) {
-            if (turma.getId() == turmaId) {
-                return turma;
-            }
-        }
-        throw new RuntimeException("Turma não encontrada com o ID: " + turmaId);
-    }
-
-
+public interface TurmaRepository {
+    TurmaDto save(TurmaDto dto);
+    TurmaDto findById(int id);
+    List<TurmaDto> findAll();
+    List<TurmaDto> findByNome(String nome);
+    List<TurmaDto> findByPeriodo(String periodo);
+    List<TurmaDto> findByCurso(String curso);
+    void deleteById(int id);
 }
+// import org.springframework.http.HttpStatus;
