@@ -1,0 +1,94 @@
+### ===================================================
+### API de Turmas
+### ===================================================
+
+# Variável para o ID da turma que vamos criar e testar
+@turmaId = 1
+
+### 1. Criar uma nova turma (POST - Sucesso)
+# Envia um corpo JSON válido. A resposta deve ser 200 OK e retornar a turma criada com um ID.
+POST http://localhost:8080/turmas
+Content-Type: application/json
+
+{
+    "nome": "Desenvolvimento de Sistemas",
+    "curso": "Análise e Desenvolvimento de Sistemas",
+    "periodo": "Noturno"
+}
+
+### ---------------------------------------------------
+
+### 2. Tentar criar uma turma com dados inválidos (POST - Erro)
+# Envia um corpo JSON sem o campo "nome". A resposta deve ser 400 Bad Request.
+POST http://localhost:8080/turmas
+Content-Type: application/json
+
+{
+    "curso": "Ciência da Computação",
+    "periodo": "Integral"
+}
+
+### ---------------------------------------------------
+
+### 3. Listar todas as turmas (GET)
+# Busca todas as turmas no banco. A resposta deve ser 200 OK.
+GET http://localhost:8080/turmas
+
+### ---------------------------------------------------
+
+### 4. Buscar uma turma por ID (GET - Sucesso)
+# ATENÇÃO: Se a primeira turma criada não recebeu o ID 1, altere o número na URL abaixo.
+# A resposta deve ser 200 OK com os dados da turma.
+GET http://localhost:8080/turmas/{{turmaId}}
+
+### ---------------------------------------------------
+
+### 5. Tentar buscar uma turma com ID que não existe (GET - Erro)
+# A resposta deve ser 404 Not Found.
+GET http://localhost:8080/turmas/999
+
+### ---------------------------------------------------
+
+### 6. Atualizar uma turma (PUT - Sucesso)
+# ATENÇÃO: Altere o ID na URL se necessário.
+# A resposta deve ser 200 OK com os dados da turma atualizados.
+PUT http://localhost:8080/turmas/{{turmaId}}
+Content-Type: application/json
+
+{
+    "nome": "Desenvolvimento de Sistemas - 2025",
+    "curso": "Análise e Desenvolvimento de Sistemas",
+    "periodo": "Noturno"
+}
+
+### ---------------------------------------------------
+
+### 7. Tentar atualizar uma turma que não existe (PUT - Erro)
+# A resposta deve ser 404 Not Found.
+PUT http://localhost:8080/turmas/999
+Content-Type: application/json
+
+{
+    "nome": "Turma Fantasma",
+    "curso": "Inexistente",
+    "periodo": "Qualquer"
+}
+
+### ---------------------------------------------------
+
+### 8. Deletar uma turma (DELETE - Sucesso)
+# ATENÇÃO: Altere o ID na URL se necessário.
+# A resposta deve ser 204 No Content (sem corpo na resposta).
+DELETE http://localhost:8080/turmas/{{turmaId}}
+
+### ---------------------------------------------------
+
+### 9. Tentar deletar uma turma que não existe (DELETE - Erro)
+# A resposta deve ser 404 Not Found.
+DELETE http://localhost:8080/turmas/999
+
+### ---------------------------------------------------
+
+### 10. Listar todas as turmas novamente
+# Para confirmar que a turma foi deletada. A lista deve estar vazia (ou sem a turma de ID 1).
+GET http://localhost:8080/turmas

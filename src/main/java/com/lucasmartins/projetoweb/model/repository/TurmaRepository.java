@@ -1,8 +1,13 @@
 package com.lucasmartins.projetoweb.model.repository;
 
-import com.lucasmartins.projetoweb.controller.dto.TurmaDto;
 import java.util.List;
 
+import com.lucasmartins.projetoweb.controller.dto.TurmaDto;
+
+/**
+ * Interface que define as operações de negócio para Turma.
+ * Usa DTOs para se comunicar com as camadas superiores (Controller).
+ */
 public interface TurmaRepository {
     TurmaDto save(TurmaDto dto);
     TurmaDto findById(int id);
@@ -12,4 +17,3 @@ public interface TurmaRepository {
     List<TurmaDto> findByCurso(String curso);
     void deleteById(int id);
 }
-// import org.springframework.http.HttpStatus;
