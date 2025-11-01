@@ -1,19 +1,12 @@
 package com.lucasmartins.projetoweb.model.repository;
 
-import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import com.lucasmartins.projetoweb.controller.dto.TurmaDto;
+import com.lucasmartins.projetoweb.model.repository.entity.TurmaEntity;
 
-/**
- * Interface que define as operações de negócio para Turma.
- * Usa DTOs para se comunicar com as camadas superiores (Controller).
- */
-public interface TurmaRepository {
-    TurmaDto save(TurmaDto dto);
-    TurmaDto findById(int id);
-    List<TurmaDto> findAll();
-    List<TurmaDto> findByNome(String nome);
-    List<TurmaDto> findByPeriodo(String periodo);
-    List<TurmaDto> findByCurso(String curso);
-    void deleteById(int id);
+@Repository
+public interface TurmaRepository extends JpaRepository<TurmaEntity, Integer> {
+
+    TurmaEntity findByNome(String nome);
 }

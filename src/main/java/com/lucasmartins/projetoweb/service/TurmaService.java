@@ -1,13 +1,12 @@
 package com.lucasmartins.projetoweb.service;
 
-import java.util.List;
+import java.util.Optional;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.lucasmartins.projetoweb.controller.dto.TurmaDto;
 import com.lucasmartins.projetoweb.model.repository.TurmaRepository;
+import com.lucasmartins.projetoweb.model.repository.entity.TurmaEntity;
 
 @Service
 public class TurmaService {
@@ -19,24 +18,48 @@ public class TurmaService {
     }
 
     public TurmaDto cadastrarTurma(TurmaDto turmaDto) {
-        return turmaRepository.save(turmaDto);
+        final TurmaEntity turmaEntity = new TurmaEntity();
+        turmaEntity.setNome(turmaDto.getNome());
+        turmaEntity.setCurso(turmaDto.getCurso());
+        turmaEntity.setPeriodo(turmaDto.getPeriodo());
+
+        final TurmaEntity turmaCadastrada = turmaRepository.save(turmaEntity);
+
+        final TurmaDto turmaDtoCadastrada = new TurmaDto();
+        turmaDtoCadastrada.setId(turmaCadastrada.getId());
+        turmaDtoCadastrada.setNome(turmaCadastrada.getNome());
+        turmaDtoCadastrada.setCurso(turmaCadastrada.getCurso());
+        turmaDtoCadastrada.setPeriodo(turmaCadastrada.getPeriodo());
+
+        return turmaDtoCadastrada;
     }
 
     public TurmaDto findById(int turmaId) {
-        TurmaDto dto = turmaRepository.findById(turmaId);
-        if (dto == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Turma não encontrada.");
-        return dto;
+        final Optional<TurmaEntity> turmaEntity = turmaRepository.findById(turmaId);
+        if (turmaEntity.isEmpty()) {
+            throw new RuntimeException("Turma nao encontrada");
+        }
+        final TurmaDto turmaDto = new TurmaDto();
+        turmaDto.setId(turmaEntity.get().getId());
+        turmaDto.setNome(turmaEntity.get().getNome());
+        turmaDto.setCurso(turmaEntity.get().getCurso());
+        turmaDto.setPeriodo(turmaEntity.get().getPeriodo());
+
+        return turmaDto;
     }
 
-    public List<TurmaDto> findAll() { return turmaRepository.findAll(); }
-    public List<TurmaDto> findByNome(String nome) { return turmaRepository.findByNome(nome); }
-    public List<TurmaDto> findByPeriodo(String periodo) { return turmaRepository.findByPeriodo(periodo); }
-    public List<TurmaDto> findByCurso(String curso) { return turmaRepository.findByCurso(curso); }
 
-    public boolean deleteById(int turmaId) {
-        TurmaDto dto = turmaRepository.findById(turmaId);
-        if (dto == null) return false;
-        turmaRepository.deleteById(turmaId);
-        return true;
+    public TurmaDto findByNome(String nome) {
+        final TurmaEntity turma = turmaRepository.findByNome(nome);
+        if (turma == null) {
+            throw new RuntimeException("Turma nao encontrada");
+        }
+        final TurmaDto turmaDto = new TurmaDto();
+        turmaDto.setId(turma.getId());
+        turmaDto.setNome(turma.getNome());
+        turmaDto.setCurso(turma.getCurso());
+        turmaDto.setPeriodo(turma.getPeriodo());
+
+        return turmaDto;
     }
 }

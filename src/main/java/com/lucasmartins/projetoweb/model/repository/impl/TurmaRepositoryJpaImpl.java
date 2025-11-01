@@ -1,86 +1,43 @@
 package com.lucasmartins.projetoweb.model.repository.impl;
-
 import java.util.List;
-import java.util.stream.Collectors;
 
+import org.springframework.data.jpa.repository.support.SimpleJpaRepository;
 import org.springframework.stereotype.Repository;
 
-import com.lucasmartins.projetoweb.controller.dto.TurmaDto;
-import com.lucasmartins.projetoweb.model.Turma;
-import com.lucasmartins.projetoweb.model.repository.TurmaDataRepository;
 import com.lucasmartins.projetoweb.model.repository.TurmaRepository;
+import com.lucasmartins.projetoweb.model.repository.entity.TurmaEntity;
 
-/**
- * Implementação da nossa interface TurmaRepository.
- * Conecta a lógica de negócio com o acesso a dados do Spring.
- */
-@Repository("turmaRepositoryImpl") // Nomear o bean é uma boa prática para evitar conflitos
-public class TurmaRepositoryJpaImpl implements TurmaRepository {
+import jakarta.persistence.EntityManager;
 
-    private final TurmaDataRepository jpa;
+@Repository
+public class TurmaRepositoryJpaImpl
+        extends SimpleJpaRepository<TurmaEntity, Integer>
+        implements TurmaRepository {
 
-    public TurmaRepositoryJpaImpl(TurmaDataRepository jpa) {
-        this.jpa = jpa;
+    private final EntityManager em;
+
+    // o Spring injeta o EntityManager aqui
+    public TurmaRepositoryJpaImpl(EntityManager em) {
+        // diz para o SimpleJpaRepository qual entidade e qual id
+        super(TurmaEntity.class, em);
+        this.em = em;
     }
 
+    // ---------------------------------------------------------
+    // MÉTODO CUSTOMIZADO QUE A INTERFACE PEDIU
+    // (se na sua TurmaEntity o campo é "name", usamos name;
+    // se for "nome", troque aqui.)
+    // ---------------------------------------------------------
     @Override
-    public TurmaDto save(TurmaDto dto) {
-        Turma t = toEntity(dto);
-        if (dto.getId() == 0) {
-            t.setId(null); // Garante que o JPA entenda que é um novo registro (INSERT)
-        }
-        Turma saved = jpa.save(t);
-        return toDto(saved);
-    }
+    public TurmaEntity findByNome(String nome) {
+        List<TurmaEntity> lista = em.createQuery(
+                        "select t from TurmaEntity t " +
+                                "where lower(t.name) like lower(:nome)",
+                        TurmaEntity.class)
+                .setParameter("nome", "%" + nome + "%")
+                .setMaxResults(1)
+                .getResultList();
 
-    @Override
-    public TurmaDto findById(int id) {
-        return jpa.findById(id).map(this::toDto).orElse(null);
-    }
-
-    @Override
-    public List<TurmaDto> findAll() {
-        return jpa.findAll().stream().map(this::toDto).collect(Collectors.toList());
-    }
-
-    @Override
-    public List<TurmaDto> findByNome(String nome) {
-        return jpa.findByNomeContainingIgnoreCase(nome).stream().map(this::toDto).collect(Collectors.toList());
-    }
-
-    @Override
-    public List<TurmaDto> findByPeriodo(String periodo) {
-        return jpa.findByPeriodoIgnoreCase(periodo).stream().map(this::toDto).collect(Collectors.toList());
-    }
-
-    @Override
-    public List<TurmaDto> findByCurso(String curso) {
-        return jpa.findByCursoIgnoreCase(curso).stream().map(this::toDto).collect(Collectors.toList());
-    }
-
-    @Override
-    public void deleteById(int id) {
-        jpa.deleteById(id);
-    }
-
-    // ---- Mapeadores privados ----
-    private Turma toEntity(TurmaDto d) {
-        Turma t = new Turma();
-        if (d.getId() != 0) {
-            t.setId(d.getId());
-        }
-        t.setNome(d.getNome());
-        t.setCurso(d.getCurso());
-        t.setPeriodo(d.getPeriodo());
-        return t;
-    }
-
-    private TurmaDto toDto(Turma t) {
-        TurmaDto d = new TurmaDto();
-        d.setId(t.getId() == null ? 0 : t.getId());
-        d.setNome(t.getNome());
-        d.setCurso(t.getCurso());
-        d.setPeriodo(t.getPeriodo());
-        return d;
+        return lista.isEmpty() ? null : lista.get(0);
     }
 }
